@@ -1,0 +1,136 @@
+# 风控配置
+
+# 仓位控制
+position:
+  max_single_stock_pct: 0.30  # 单只股票最大仓位 30%
+  max_sector_pct: 0.50  # 单个板块最大仓位 50%
+  max_holdings: 5  # 最大持仓数量
+  min_position_value: 1000  # 最小持仓金额（元）
+
+# 风险限制
+risk:
+  max_daily_loss: 0.03  # 单日最大亏损 3%
+  max_weekly_loss: 0.05  # 单周最大亏损 5%
+  max_monthly_loss: 0.10  # 单月最大亏损 10%
+  max_drawdown: 0.15  # 最大回撤 15%
+
+# 止损止盈
+stop:
+  # 固定止损
+  fixed_stop_loss:
+    short_term: 0.05  # 短线止损 5%
+    mid_term: 0.08  # 波段止损 8%
+    
+  # 固定止盈
+  fixed_take_profit:
+    short_term: 0.08  # 短线止盈 8%
+    mid_term: 0.15  # 波段止盈 15%
+    
+  # 移动止损
+  trailing_stop:
+    enabled: true
+    activation_profit: 0.05  # 盈利5%后激活
+    trailing_pct: 0.03  # 回撤3%触发
+    update_interval: 60  # 更新间隔（秒）
+
+# 交易限制
+trading:
+  max_trades_per_day: 10  # 每日最大交易次数
+  max_buy_per_day: 5  # 每日最大买入次数
+  max_sell_per_day: 5  # 每日最大卖出次数
+  min_trade_interval: 300  # 最小交易间隔（秒）
+  
+  # 禁止交易时段
+  forbidden_hours:
+    - start: "09:25"
+      end: "09:35"  # 集合竞价
+    - start: "11:28"
+      end: "11:32"  # 午间收盘
+    - start: "14:58"
+      end: "15:05"  # 尾盘
+
+# 黑白名单
+blacklist:
+  # 股票黑名单（永不买入）
+  stocks:
+    # - "600000"  # 示例
+  
+  # 板块黑名单
+  sectors:
+    # - "ST"  # ST股票
+    # - "退市"  # 退市股
+
+whitelist:
+  # 股票白名单（只买这些）
+  enabled: false
+  stocks:
+    # - "600519"  # 茅台
+    # - "000858"  # 五粮液
+
+# 异常处理
+exception:
+  # 价格异常波动
+  price_surge:
+    threshold: 0.05  # 5分钟涨跌幅超过5%
+    action: "pause"  # 暂停交易
+    
+  # 成交量异常
+  volume_surge:
+    threshold: 5.0  # 成交量放大5倍
+    action: "alert"  # 发送告警
+    
+  # 连续亏损
+  consecutive_loss:
+    days: 3  # 连续亏损3天
+    action: "stop_trading"  # 停止交易
+    
+  # 系统异常
+  system_error:
+    max_retries: 3  # 最大重试次数
+    retry_interval: 60  # 重试间隔（秒）
+    action: "alert"  # 发送告警
+
+# 告警配置
+alert:
+  # 飞书告警
+  feishu:
+    enabled: true
+    levels:
+      - "error"
+      - "critical"
+      
+  # 触发条件
+  triggers:
+    - condition: "loss > 0.05"
+      level: "warning"
+      message: "亏损超过5%"
+      
+    - condition: "loss > 0.10"
+      level: "error"
+      message: "亏损超过10%，建议人工介入"
+      
+    - condition: "system_error"
+      level: "critical"
+      message: "系统异常，请立即检查"
+      
+    - condition: "trade_failed"
+      level: "error"
+      message: "交易执行失败"
+
+# 资金管理
+capital:
+  initial: 10000  # 初始资金（测试阶段）
+  reserve_ratio: 0.10  # 保留资金比例 10%
+  max_investment_ratio: 0.90  # 最大投资比例 90%
+  
+  # 分批建仓
+  batch_buy:
+    enabled: true
+    batches: 3  # 分3批买入
+    interval_days: 1  # 每批间隔1天
+    
+  # 分批卖出
+  batch_sell:
+    enabled: true
+    batches: 2  # 分2批卖出
+    interval_minutes: 30  # 每批间隔30分钟

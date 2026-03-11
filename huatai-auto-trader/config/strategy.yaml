@@ -1,0 +1,152 @@
+# 交易策略配置
+
+# 策略类型配置
+strategy:
+  name: "hybrid_strategy"  # 混合策略
+  stable_ratio: 0.7  # 稳健策略仓位比例 70%
+  aggressive_ratio: 0.3  # 激进策略仓位比例 30%
+  
+# 稳健策略（技术面）
+stable_strategy:
+  name: "technical_follow"
+  description: "技术指标趋势跟踪"
+  
+  # 均线系统
+  ma:
+    short: 5  # 短期均线
+    mid: 20  # 中期均线
+    long: 60  # 长期均线
+    
+  # KDJ指标
+  kdj:
+    n: 9
+    m1: 3
+    m2: 3
+    oversold: 20  # 超卖线
+    overbought: 80  # 超买线
+    
+  # MACD指标
+  macd:
+    fast: 12
+    slow: 26
+    signal: 9
+    
+  # 成交量
+  volume:
+    ma_period: 5  # 成交量均线周期
+    surge_ratio: 1.5  # 放量倍数
+    
+  # 布林带
+  bollinger:
+    period: 20
+    std_dev: 2
+
+# 激进策略（时事驱动）
+aggressive_strategy:
+  name: "news_driven"
+  description: "新闻事件驱动策略"
+  
+  # 新闻源
+  news_sources:
+    - "sina_finance"  # 新浪财经
+    - "eastmoney"  # 东方财富
+    - "xinhua"  # 新华网
+    - "reuters"  # 路透社
+    
+  # 关键词权重
+  keywords:
+    positive:
+      - keyword: "重大利好"
+        weight: 1.0
+      - keyword: "政策支持"
+        weight: 0.8
+      - keyword: "业绩大增"
+        weight: 0.9
+      - keyword: "中标"
+        weight: 0.7
+      - keyword: "并购"
+        weight: 0.6
+        
+    negative:
+      - keyword: "重大利空"
+        weight: -1.0
+      - keyword: "监管处罚"
+        weight: -0.9
+      - keyword: "业绩亏损"
+        weight: -0.8
+      - keyword: "减持"
+        weight: -0.5
+        
+  # 板块热度
+  sector_heat:
+    threshold: 0.6  # 热度阈值
+    top_n: 3  # 热门板块前N名
+
+# 买入条件
+buy_conditions:
+  # 技术条件（需满足至少2条）
+  technical:
+    - "kdj_golden_cross"  # KDJ金叉
+    - "macd_red_bar"  # MACD红柱
+    - "volume_surge"  # 成交量放大
+    - "ma_support"  # 均线支撑
+    - "bollinger_lower"  # 布林下轨反弹
+    
+  # 消息条件（需满足至少1条）
+  news:
+    - "positive_news"  # 利好消息
+    - "sector_hot"  # 板块热度高
+    - "policy_support"  # 政策支持
+    
+  # 位置条件
+  position:
+    min_price: 5.0  # 最低股价
+    max_price: 200.0  # 最高股价
+    min_market_cap: 50  # 最小市值（亿）
+    
+# 卖出条件
+sell_conditions:
+  # 止盈条件
+  take_profit:
+    short_term: 0.08  # 短线止盈 8%
+    mid_term: 0.15  # 波段止盈 15%
+    
+  # 止损条件
+  stop_loss:
+    short_term: 0.05  # 短线止损 5%
+    mid_term: 0.08  # 波段止损 8%
+    trailing_stop: 0.03  # 移动止损 3%
+    
+  # 技术卖出
+  technical:
+    - "kdj_dead_cross"  # KDJ死叉
+    - "macd_green_bar"  # MACD绿柱
+    - "volume_shrink"  # 成交量萎缩
+    - "bollinger_upper"  # 布林上轨回落
+    
+  # 消息卖出
+  news:
+    - "negative_news"  # 利空消息
+    - "sector_cold"  # 板块遇冷
+    - "policy_pressure"  # 政策打压
+
+# 持仓管理
+position_management:
+  holding_period:
+    short_term:
+      min_days: 1
+      max_days: 5
+    mid_term:
+      min_days: 5
+      max_days: 30
+      
+  # 加仓条件
+  add_position:
+    profit_ratio: 0.05  # 盈利5%可加仓
+    add_ratio: 0.3  # 加仓30%
+    max_add_times: 2  # 最多加仓2次
+    
+  # 减仓条件
+  reduce_position:
+    loss_ratio: 0.03  # 亏损3%减仓
+    reduce_ratio: 0.5  # 减仓50%

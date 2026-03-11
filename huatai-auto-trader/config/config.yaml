@@ -1,0 +1,50 @@
+# 华泰证券自动化交易系统主配置
+
+# 账户配置
+account:
+  broker: "htzq"  # 华泰证券
+  client_path: "/Applications/华泰证券专业版II.app"  # Mac路径
+  # client_path: "C:\\华泰证券\\xiadan.exe"  # Windows路径
+  
+# 飞书配置
+feishu:
+  webhook: ""  # 飞书机器人webhook地址
+  secret: ""  # 签名密钥（可选）
+  
+# 监控配置
+monitor:
+  interval: 60  # 监控间隔（秒）
+  trading_hours:
+    morning:
+      start: "09:30"
+      end: "11:30"
+    afternoon:
+      start: "13:00"
+      end: "15:00"
+  days:
+    - 1  # 周一
+    - 2  # 周二
+    - 3  # 周三
+    - 4  # 周四
+    - 5  # 周五
+
+# 数据源配置
+data_source:
+  market: "sina"  # 行情数据源: sina, tushare, ef
+  news:
+    - "sina_finance"
+    - "eastmoney"
+    - "xinhua"
+  
+# 日志配置
+logging:
+  level: "INFO"
+  file: "logs/auto_trader.log"
+  rotation: "10 MB"
+  retention: "30 days"
+
+# 系统配置
+system:
+  test_mode: false  # 测试模式（不下单）
+  dry_run: false  # 模拟运行（不连接券商）
+  auto_start: true  # 自动启动交易
